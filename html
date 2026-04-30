@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ADIKO Book Store</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+    }
+
+    header {
+      background: #222;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input, select, button {
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      cursor: pointer;
+      background: #222;
+      color: white;
+      border: none;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .cart {
+      position: fixed;
+      right: 10px;
+      top: 80px;
+      background: white;
+      padding: 10px;
+      border-radius: 10px;
+      width: 200px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1 id="title">ADIKO Book Store</h1>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search books..." />
+    
+    <select id="filter">
+      <option value="all">All</option>
+      <option value="fiction">Fiction</option>
+      <option value="science">Science</option>
+    </select>
+
+    <button onclick="changeLang()">EN/RU</button>
+    <button onclick="openModal()">Order</button>
+  </div>
+</header>
+
+<div class="container" id="books"></div>
+
+<div class="cart">
+  <h3>Cart</h3>
+  <ul id="cartList"></ul>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h3>Enter Address</h3>
+    <input type="text" placeholder="Your address"/>
+    <button onclick="closeModal()">Submit</button>
+  </div>
+</div>
+
+<script>
+const books = [
+  {name:"Harry Potter", type:"fiction"},
+  {name:"Physics Basics", type:"science"},
+  {name:"Sherlock Holmes", type:"fiction"},
+  {name:"Chemistry 101", type:"science"}
+];
+
+let cart = [];
+
+function renderBooks(list){
+  const container = document.getElementById("books");
+  container.innerHTML = "";
+  list.forEach(b=>{
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <h4>${b.name}</h4>
+      <p>${b.type}</p>
+      <button onclick="addToCart('${b.name}')">Add</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function addToCart(name){
+  cart.push(name);
+  document.getElementById("cartList").innerHTML =
+    cart.map(i=>`<li>${i}</li>`).join("");
+}
+
+document.getElementById("search").addEventListener("input", function(){
+  filterBooks();
+});
+
+document.getElementById("filter").addEventListener("change", filterBooks);
+
+function filterBooks(){
+  let value = document.getElementById("search").value.toLowerCase();
+  let type = document.getElementById("filter").value;
+
+  let filtered = books.filter(b=>{
+    return (b.name.toLowerCase().includes(value)) &&
+      (type==="all" || b.type===type);
+  });
+
+  renderBooks(filtered);
+}
+
+function openModal(){
+  document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+function changeLang(){
+  let t = document.getElementById("title");
+  t.innerText = t.innerText === "ADIKO Book Store"
+    ? "Книжный магазин ADIKO"
+    : "ADIKO Book Store";
+}
+
+renderBooks(books);
+</script>
+
+</body>
+</html>
